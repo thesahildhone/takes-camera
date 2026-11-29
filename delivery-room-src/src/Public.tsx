@@ -27,7 +27,9 @@ export function AuthPage() {
   const [kind, setKind] = useState<'business' | 'creator'>(q.get('kind') === 'business' ? 'business' : 'creator')
   const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [pw, setPw] = useState('')
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(q.get('linkerr') ? 'That email link has expired or was already used. Ask for a new one.' : null)
-  const next = q.get('next') || '/'
+  // Only same-app paths: blocks //host, /\host and other off-site tricks in ?next=
+  const rawNext = q.get('next') || '/'
+  const next = /^\/(?![\/\\])[^\s\\]*$/.test(rawNext) ? rawNext : '/'
   useEffect(() => { if (session) nav(next, { replace: true }) }, [session, next, nav])
   async function submit(e: FormEvent) {
     e.preventDefault(); setErr(null); setBusy(true)

@@ -18,14 +18,19 @@ def handle(route):
     if path == '/rest/v1/rpc/my_mfa_required': return j(True)
     if path == '/auth/v1/user': return j(USER())
     if path == '/auth/v1/factors' and req.method == 'POST':
-        f = {'id': 'f1', 'factor_type': 'totp', 'status': 'unverified', 'friendly_name': 'A', 'created_at': '2026-11-17T00:00:00Z', 'updated_at': '2026-11-17T00:00:00Z'}
-        STATE['factors'] = [f]; STATE['calls'].append('enroll')
-        return j({'id': 'f1', 'type': 'totp', 'totp': {'qr_code': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', 'secret': 'JBSWY3DPEHPK3PXP', 'uri': 'otpauth://x'}})
+        # Like the real server: enrolling adds a new unverified factor and keeps any verified ones.
+        fid = 'f%d' % (len(STATE['calls']) + 1)
+        f = {'id': fid, 'factor_type': 'totp', 'status': 'unverified', 'friendly_name': 'A', 'created_at': '2026-11-17T00:00:00Z', 'updated_at': '2026-11-17T00:00:00Z'}
+        STATE['factors'] = [x for x in STATE['factors'] if x['status'] == 'verified'] + [f]; STATE['calls'].append('enroll')
+        return j({'id': fid, 'type': 'totp', 'totp': {'qr_code': 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', 'secret': 'JBSWY3DPEHPK3PXP', 'uri': 'otpauth://x'}})
     if path.startswith('/auth/v1/factors/') and path.endswith('/challenge'): return j({'id': 'ch1', 'type': 'totp', 'expires_at': int(time.time()) + 300})
     if path.startswith('/auth/v1/factors/') and path.endswith('/verify'):
         code = json.loads(req.post_data or '{}').get('code'); STATE['calls'].append('verify:' + str(code))
         if code != '123456': return j({'code': 'mfa_verification_failed', 'msg': 'Invalid TOTP code entered', 'error_code': 'mfa_verification_failed'}, 422)
-        STATE['factors'][0]['status'] = 'verified'; STATE['verified'] = True
+        fid = path.split('/')[4]
+        for x in STATE['factors']:
+            if x['id'] == fid: x['status'] = 'verified'
+        STATE['verified'] = True
         return j({'access_token': jwt('aal2', ['password', 'totp']), 'refresh_token': 'r2', 'expires_in': 3600, 'expires_at': int(time.time()) + 3600, 'token_type': 'bearer', 'user': USER()})
     if path.startswith('/auth/v1/factors/') and req.method == 'DELETE': STATE['factors'] = []; return j({'id': 'f1'})
     return cf.handle(route)

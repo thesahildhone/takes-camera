@@ -31,7 +31,7 @@ There's no technical blocker in the product itself.
 ## Open items, ranked
 
 ### Before the first real agency
-1. **No Terms of Service, Privacy Policy or creator consent/age confirmation.** For agencies managing adult creators this is the biggest gap. Creators should confirm they're 18+ and consent to the agency receiving their content, and that acceptance should be recorded with a timestamp. I can build the mechanism; the legal text needs a lawyer.
+1. ~~No Terms of Service, Privacy Policy or creator consent/age confirmation.~~ **Built 29 Nov:** /terms and /privacy, acceptance screen with 18+ for creators, consent recorded per agency, all enforced server-side. **Still needed:** a lawyer's review of the wording, the company's legal name and US state in `src/lib/legal.ts`, and a working support@submitreel.com inbox. Original note: For agencies managing adult creators this is the biggest gap. Creators should confirm they're 18+ and consent to the agency receiving their content, and that acceptance should be recorded with a timestamp. I can build the mechanism; the legal text needs a lawyer.
 2. **Server region decision.** The live app runs from Mumbai. The US East copy is verified identical but waiting on dashboard settings and 8 secrets. Moving after a real agency joins means a second data move, so finish it first or consciously decide to move later.
 3. **Public GitHub repo.** No secrets are in it, but the full source and security design are visible. Make it private (Cloudflare deploys keep working once the GitHub app has access).
 4. **Cloudflare's acceptable use terms** for adult material on R2: read before real OF content goes in. Not verified by me.

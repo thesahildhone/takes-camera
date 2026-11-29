@@ -20,7 +20,7 @@ def proj(id, sec, title, mode, pos, **kw):
     base.update(kw); return base
 
 DB = {
-  'profiles': [dict(id=C, full_name='Desi Destiny', email='c@x.test', kind='creator', smoothing=45)],
+  'profiles': [dict(id=C, full_name='Desi Destiny', email='c@x.test', kind='creator', smoothing=45, terms_version='2026-11-30', adult_confirmed_at='2026-11-30T00:00:00Z')],
   'creator_memberships': [dict(creator_id=C, status='active', workspaces=dict(id=WA, name='Agency A'))],
   'workspace_members': [], 'notifications': [], 'assignments': [], 'submission_files': [],
   'social_content_types': [dict(id=T1, workspace_id=WA, name='Reels', position=0, archived_at=None), dict(id='aaaaaaa2-0000-4000-8000-000000000002', workspace_id=WA, name='Stories', position=1, archived_at=None)],

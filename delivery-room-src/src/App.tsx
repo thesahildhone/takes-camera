@@ -1,4 +1,6 @@
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { TermsPage, PrivacyPage, TermsGate, LEGAL_PATHS } from './Legal'
+import { TERMS_VERSION } from './lib/legal'
 import { AuthProvider, useAuth } from './lib/auth'
 import { ToastProvider, Loading } from './lib/ui'
 import { AuthPage, InvitePage, ResetPage, SetupPage, Welcome } from './Public'
@@ -22,8 +24,10 @@ function Guard({ children }: { children: JSX.Element }) {
   return children
 }
 function Gate({ children }: { children: JSX.Element }) {
-  const { session, ready, mfa } = useAuth(); const loc = useLocation()
-  if (ready && session && mfa !== 'ok' && loc.pathname !== '/reset') return <MfaGate />
+  const { session, ready, mfa, profile } = useAuth(); const loc = useLocation()
+  const open = loc.pathname === '/reset' || LEGAL_PATHS.includes(loc.pathname)
+  if (ready && session && mfa !== 'ok' && !open) return <MfaGate />
+  if (ready && session && profile && profile.terms_version !== TERMS_VERSION && !open) return <TermsGate />
   return children
 }
 export default function App() {
@@ -34,6 +38,8 @@ export default function App() {
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/invite/:token" element={<InvitePage />} />
         <Route path="/reset" element={<ResetPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/setup" element={<Guard><SetupPage /></Guard>} />
         <Route path="/agency/*" element={<Guard><AgencyApp /></Guard>} />
         <Route path="/creator/*" element={<Guard><CreatorApp /></Guard>} />

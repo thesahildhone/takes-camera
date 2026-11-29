@@ -3,7 +3,7 @@ import creator_flow as cf
 from creator_flow import *
 from playwright.sync_api import sync_playwright
 STAFF = '99999999-9999-4999-8999-999999999999'
-cf.DB['profiles'] = [dict(id=STAFF, full_name='Agency Owner', email='o@x.test', kind='business', smoothing=45), dict(id=C, full_name='Desi Destiny', email='c@x.test', kind='creator', smoothing=45)]
+cf.DB['profiles'] = [dict(id=STAFF, full_name='Agency Owner', email='o@x.test', kind='business', smoothing=45, terms_version='2026-11-30'), dict(id=C, full_name='Desi Destiny', email='c@x.test', kind='creator', smoothing=45, terms_version='2026-11-30', adult_confirmed_at='2026-11-30T00:00:00Z')]
 cf.DB['workspace_members'] = [dict(user_id=STAFF, workspace_id=WA, role='owner', workspaces=dict(id=WA, name='Agency A', status='active'))]
 cf.DB['creator_memberships'] = [dict(creator_id=C, workspace_id=WA, status='active', joined_at='2026-11-01', profiles=dict(full_name='Desi Destiny', email='c@x.test'))]
 cf.DB['social_projects'][1].update(import_status='awaiting_upload', import_error="Instagram doesn't allow automatic downloads.", publication_status='draft')

@@ -16,8 +16,11 @@ export function Welcome() {
       <Link className="btn lg ghost block" to="/auth?mode=signup&kind=creator">I'm a creator</Link>
       <p className="muted" style={{ textAlign: 'center' }}>Already have an account? <Link className="link" to="/auth">Sign in</Link></p>
     </div>
+    <LegalLinks />
   </div></div>
 }
+
+const LegalLinks = () => <p className="muted legal-foot"><Link className="link" to="/terms">Terms</Link> · <Link className="link" to="/privacy">Privacy</Link></p>
 
 export function AuthPage() {
   const [q] = useSearchParams(); const nav = useNavigate(); const { session, refresh } = useAuth()
@@ -84,6 +87,7 @@ export function AuthPage() {
     {mode !== 'forgot' && <label className="field"><span>Password</span><input id="password" className="input" type="password" required minLength={mode === 'signup' ? 8 : undefined} value={pw} onChange={e => setPw(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></label>}
     {mode === 'signin' && <button type="button" className="link" style={{ justifySelf: 'start', fontSize: 14 }} onClick={() => { setMode('forgot'); setErr(null); setSent(false) }}>Forgot your password?</button>}
     <ErrorBox msg={err} />
+    {mode === 'signup' && <p className="muted" style={{ fontSize: 13 }}>By creating an account you agree to the <Link className="link" to="/terms">Terms of Service</Link> and <Link className="link" to="/privacy">Privacy Policy</Link>{kind === 'creator' ? ', and confirm you are 18 or older' : ''}.</p>}
     {!(mode === 'forgot' && sent) && <button className="btn lg primary block" disabled={busy}>{busy ? 'One moment…' : mode === 'forgot' ? 'Email me a reset link' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>}
     <p className="muted" style={{ textAlign: 'center' }}>
       {mode === 'signup' || mode === 'forgot' ? <>{mode === 'forgot' ? 'Remembered it?' : 'Have an account?'} <button type="button" className="link" onClick={() => setMode('signin')}>Sign in</button></>
@@ -159,6 +163,7 @@ export function InvitePage() {
         : (inv.expired && inv.status === 'pending') ? <div className="err">This invite has expired. Ask the agency for a new link.</div>
         : inv.status === 'declined' ? <div className="err">This invite was declined. Ask the agency for a new link.</div>
         : session ? <div className="stack">
+          {inv.kind !== 'staff' && <p className="muted" id="invite-consent" style={{ fontSize: 14 }}>By accepting, you agree that {inv.workspace_name} can receive, view, download and keep the videos and photos you send them through SubmitReel. You can leave this agency at any time.</p>}
           <ErrorBox msg={err} />
           <button className="btn lg primary block" onClick={accept} disabled={busy}>{busy ? 'Joining…' : 'Accept invite'}</button>
           {inv.status === 'pending' && <button className="btn ghost block" onClick={decline}>Decline</button>}
